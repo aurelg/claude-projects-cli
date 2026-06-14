@@ -64,9 +64,12 @@ Copy `sessionKey` from Chrome DevTools → Application → Cookies → `claude.a
 ### Session management
 
 ```bash
-claude-project auth status   # Check if authenticated
-claude-project auth logout   # Clear stored credentials
+claude-project auth status             # Validate the session live (authenticated / expired / not authenticated)
+claude-project auth status --offline   # Just check for stored credentials, no network call
+claude-project auth logout             # Clear stored credentials
 ```
+
+`auth status` makes a live API call by default, so it distinguishes a working session from an `expired` one (both `expired` and `not authenticated` exit `2`). Use `--offline` for a fast, network-free check that credentials are merely stored.
 
 Credentials are stored at `~/.config/claude-project/config.json` with `0600` permissions.
 

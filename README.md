@@ -49,7 +49,9 @@ claude-project chat send <project-uuid> -i
 claude-project auth login
 ```
 
-Opens Chrome to `claude.ai/login`. If you're already logged in, the session is captured immediately. Otherwise, log in and the CLI grabs the cookie automatically.
+Opens a dedicated Chrome window at `claude.ai/login` using its own profile under `~/.config/claude-project/chrome-profile` (separate from your everyday Chrome). Log in there once; the CLI captures the `sessionKey` automatically and the profile persists, so future logins reuse the session and Cloudflare clearance and usually complete without re-prompting.
+
+The dedicated profile uses your installed Chrome (falling back to Playwright's bundled Chromium) with browser-automation flags stripped, so it isn't caught in Cloudflare's "Verifying you are human" loop. It does **not** read your main Chrome profile. To reuse an existing browser session instead, use `--cookie`.
 
 ### Manual cookie
 
@@ -73,7 +75,7 @@ Credentials are stored at `~/.config/claude-project/config.json` with `0600` per
 ### Projects
 
 ```bash
-claude-project projects list [--limit N]
+claude-project projects list [--limit N]   # returns all projects by default; --limit caps and warns if it truncates
 claude-project projects get <uuid>
 claude-project projects create --name "My Project" [--description "..."] [--private]
 claude-project projects update <uuid> [--name "..."] [--description "..."] \
@@ -164,4 +166,4 @@ pbpaste | claude-project docs add <project-uuid> --name "clipboard.md"
 
 - Python 3.10+
 - A [Claude.ai](https://claude.ai) account (Pro or Team plan)
-- Chrome browser (for `auth login` without `--cookie`)
+- Google Chrome for `auth login` without `--cookie` (falls back to Playwright's bundled Chromium if Chrome isn't installed)

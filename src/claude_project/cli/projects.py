@@ -18,16 +18,27 @@ app = typer.Typer(help="Manage projects.")
 @app.command("list")
 @handle_errors
 def list_projects(
-    limit: int = typer.Option(50, help="Max projects to return"),
+    limit: int | None = typer.Option(
+        None, help="Max projects to return (default: all)"
+    ),
     json_mode: bool = typer.Option(False, "--json", "-j", help="JSON output"),
 ):
     """List all projects."""
+    # None means "fetch everything". Use a high ceiling the account won't exceed
+    # so we never silently drop projects the way a hard-coded cap of 50 did.
+    fetch_limit = limit if limit is not None else 1000
 
     async def _run():
         async with ClaudeAPIClient() as client:
-            return await client.list_projects(limit=limit)
+            return await client.list_projects(limit=fetch_limit)
 
     projects = asyncio.run(_run())
+    # Only an explicit --limit can truncate now; warn when it actually does.
+    if limit is not None and not json_mode and len(projects) >= limit:
+        console.print(
+            f"[yellow]Showing {len(projects)} project(s); the --limit of {limit} "
+            f"was reached, so more may exist. Omit --limit to fetch all.[/yellow]"
+        )
     render(
         projects,
         json_mode=json_mode,

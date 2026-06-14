@@ -84,7 +84,7 @@ class ClaudeAPIClient:
             raise NotFoundError(f"Resource not found: {resp.url}")
         if resp.status_code == 413:
             raise APIError(
-                "Prompt is too long — project knowledge docs likely exceed the model's context window.\n"
+                "Prompt is too long: project knowledge docs likely exceed the model's context window.\n"
                 "  Run `claude-project docs list <project-id>` to check total token usage.\n"
                 "  Consider splitting large docs into smaller ones, or using a project with fewer docs."
             )

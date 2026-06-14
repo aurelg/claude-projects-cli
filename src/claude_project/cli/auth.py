@@ -29,7 +29,7 @@ def login(
             session_key = cookie
         else:
             console.print("Opening browser to claude.ai for login...")
-            console.print("[dim]Log in if needed — the cookie will be captured automatically.[/dim]")
+            console.print("[dim]Log in if needed; the cookie will be captured automatically.[/dim]")
             session_key = await extract_session_key_browser()
 
         set_session(session_key)
